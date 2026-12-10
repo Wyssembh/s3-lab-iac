@@ -72,3 +72,48 @@ resource "aws_instance" "ubuntu" {
 output "ec2_public_ip" {
   value = aws_instance.ubuntu.public_ip
 }
+
+# -----------------------------------------------------------
+# Internet Gateway
+# -----------------------------------------------------------
+resource "aws_internet_gateway" "g3igw" {
+  vpc_id = aws_vpc.g1resource.id
+
+  tags = {
+    Name = "CIM-B-IGW"
+  }
+}
+
+# -----------------------------------------------------------
+# Route Table + route par défaut + association subnet
+# -----------------------------------------------------------
+resource "aws_route_table" "g4rt" {
+  vpc_id = aws_vpc.g1resource.id
+
+  route {
+    cidr_block = "0.0.0.0/0"
+    gateway_id = aws_internet_gateway.g3igw.id
+  }
+
+  tags = {
+    Name = "CIM-B-RT"
+  }
+}
+
+resource "aws_route_table_association" "g4rta" {
+  subnet_id      = aws_subnet.grp2.id
+  route_table_id = aws_route_table.g4rt.id
+}
+
+# -----------------------------------------------------------
+# Outputs
+# -----------------------------------------------------------
+output "igw_id" {
+  description = "ID de l'Internet Gateway"
+  value       = aws_internet_gateway.g3igw.id
+}
+
+output "route_table_id" {
+  description = "ID de la Route Table"
+  value       = aws_route_table.g4rt.id
+}
